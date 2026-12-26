@@ -25,7 +25,10 @@ describe("activity cache", () => {
 
     vi.setSystemTime(new Date("2026-01-01T00:59:00Z"));
 
-    expect(getCachedActivity("octocat")).toMatchObject({ events: [], nextPage: 2 });
+    expect(getCachedActivity("octocat")).toMatchObject({
+      events: [],
+      nextPage: 2,
+    });
   });
 
   test("drops activity that is older than an hour", () => {
