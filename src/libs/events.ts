@@ -146,4 +146,9 @@ export interface EventAppearance {
 }
 
 export type EventTone =
-  "accent" | "closed" | "merged" | "neutral" | "open" | "star";
+  | "accent"
+  | "closed"
+  | "merged"
+  | "neutral"
+  | "open"
+  | "star";

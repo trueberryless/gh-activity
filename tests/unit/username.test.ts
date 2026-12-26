@@ -21,22 +21,27 @@ describe("normalizeUsername", () => {
 
 describe("getUsernameFromUrl", () => {
   test("reads the user search parameter", () => {
-    expect(getUsernameFromUrl(new URL("https://example.com/?user=Octocat"))).toBe("octocat");
+    expect(
+      getUsernameFromUrl(new URL("https://example.com/?user=Octocat"))
+    ).toBe("octocat");
   });
 
-  test.each(["https://example.com/", "https://example.com/?user=", "https://example.com/?user=!!!"])(
-    "falls back to the default user for %s",
-    (url) => {
-      expect(getUsernameFromUrl(new URL(url))).toBe(DEFAULT_USERNAME);
-    },
-  );
+  test.each([
+    "https://example.com/",
+    "https://example.com/?user=",
+    "https://example.com/?user=!!!",
+  ])("falls back to the default user for %s", (url) => {
+    expect(getUsernameFromUrl(new URL(url))).toBe(DEFAULT_USERNAME);
+  });
 });
 
 describe("getUrlWithUsername", () => {
   test("sets the user search parameter without mutating the input", () => {
     const url = new URL("https://example.com/?foo=bar");
 
-    expect(getUrlWithUsername(url, "octocat").href).toBe("https://example.com/?foo=bar&user=octocat");
+    expect(getUrlWithUsername(url, "octocat").href).toBe(
+      "https://example.com/?foo=bar&user=octocat"
+    );
     expect(url.href).toBe("https://example.com/?foo=bar");
   });
 });

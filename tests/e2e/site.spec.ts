@@ -15,7 +15,11 @@ const events = [
   {
     created_at: new Date(now - 120_000).toISOString(),
     id: "2",
-    payload: { before: "1111111111111111", head: "2222222222222222", ref: "refs/heads/main" },
+    payload: {
+      before: "1111111111111111",
+      head: "2222222222222222",
+      ref: "refs/heads/main",
+    },
     repo: { name: "octocat/hello" },
     type: "PushEvent",
   },
@@ -23,23 +27,33 @@ const events = [
 
 async function mockGitHub(page: Page, status = 200) {
   await page.route("https://api.github.com/users/*/events/public*", (route) =>
-    route.fulfill({ body: JSON.stringify(status === 200 ? events : {}), contentType: "application/json", status }),
+    route.fulfill({
+      body: JSON.stringify(status === 200 ? events : {}),
+      contentType: "application/json",
+      status,
+    })
   );
   await page.route("https://api.github.com/search/users*", (route) =>
     route.fulfill({
       body: JSON.stringify({ items: [{ avatar_url: "", login: "octocat" }] }),
       contentType: "application/json",
-    }),
+    })
   );
-  await page.route("https://github.com/*.png*", (route) => route.fulfill({ body: "", status: 204 }));
+  await page.route("https://github.com/*.png*", (route) =>
+    route.fulfill({ body: "", status: 204 })
+  );
 }
 
 test("shows the activity of the default user", async ({ page }) => {
   await mockGitHub(page);
   await page.goto("/");
 
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("GitHub Activity");
-  await expect(page.getByRole("heading", { level: 2 })).toHaveText("trueberryless");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "GitHub Activity"
+  );
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText(
+    "trueberryless"
+  );
   await expect(page.getByText("Starred the repository")).toBeVisible();
   await expect(page.getByText(/Pushed to/)).toBeVisible();
   await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
@@ -78,19 +92,29 @@ test("explains that a user does not exist", async ({ page }) => {
   await mockGitHub(page, 404);
   await page.goto("/?user=nobody");
 
-  await expect(page.getByRole("alert")).toContainText("This GitHub user does not exist.");
+  await expect(page.getByRole("alert")).toContainText(
+    "This GitHub user does not exist."
+  );
 });
 
-test("has the canonical url and the standard Open Graph image", async ({ page }) => {
+test("has the canonical url and the standard Open Graph image", async ({
+  page,
+}) => {
   await mockGitHub(page);
   await page.goto("/");
 
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://gh-activity.netlify.app/");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://gh-activity.netlify.app/"
+  );
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
     "content",
-    "https://gh-activity.netlify.app/og-image.png",
+    "https://gh-activity.netlify.app/og-image.png"
   );
-  await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", "/favicon.svg");
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute(
+    "href",
+    "/favicon.svg"
+  );
 });
 
 test.describe("accessibility", () => {
@@ -99,9 +123,16 @@ test.describe("accessibility", () => {
     await page.goto("/");
     await expect(page.getByText("Starred the repository")).toBeVisible();
 
-    const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+      .analyze();
 
-    expect(violations.map(({ id, nodes }) => `${id}: ${nodes.map(({ target }) => target.join(" ")).join(", ")}`)).toEqual([]);
+    expect(
+      violations.map(
+        ({ id, nodes }) =>
+          `${id}: ${nodes.map(({ target }) => target.join(" ")).join(", ")}`
+      )
+    ).toEqual([]);
   });
 
   test("does not scroll horizontally", async ({ page }) => {
@@ -109,7 +140,11 @@ test.describe("accessibility", () => {
     await page.goto("/");
     await expect(page.getByText("Starred the repository")).toBeVisible();
 
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    const overflow = await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth
+    );
 
     expect(overflow).toBeLessThanOrEqual(0);
   });
